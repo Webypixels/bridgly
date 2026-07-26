@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { APP_REGION } from "@webypixels/shared";
 import type { SessionUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 
@@ -8,10 +9,10 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link href="/" className="group flex items-baseline gap-2">
           <span className="font-display text-2xl font-semibold tracking-tight text-ink-950 transition group-hover:text-ink-800">
-            Bridgely
+            Webypixels
           </span>
           <span className="hidden text-xs font-medium uppercase tracking-[0.18em] text-ink-700/70 sm:inline">
-            local bridge
+            {APP_REGION}
           </span>
         </Link>
 
@@ -24,7 +25,7 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
           </Link>
           {user?.role === "CUSTOMER" && (
             <Link className="rounded-md px-2 py-1.5 hover:bg-ink-900/5 sm:px-3" href="/dashboard">
-              My jobs
+              My requests
             </Link>
           )}
           {user?.role === "PROVIDER" && (

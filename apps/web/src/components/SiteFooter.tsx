@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { APP_REGION } from "@webypixels/shared";
 
 export function SiteFooter() {
   return (
     <footer className="relative z-10 mt-20 border-t border-ink-900/10 bg-ink-950 text-mist-100">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3 sm:px-6">
         <div>
-          <p className="font-display text-2xl text-brass-300">Bridgely</p>
+          <p className="font-display text-2xl text-brass-300">Webypixels</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-mist-200/80">
-            A local service bridge. Hire through us for protected jobs, or contact providers
-            yourself — the choice stays yours.
+            A local service bridge for {APP_REGION}. Hire through us for protected jobs, or contact
+            providers yourself — the choice stays yours.
           </p>
         </div>
         <div>
@@ -34,7 +35,7 @@ export function SiteFooter() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brass-400">Liability</p>
           <p className="mt-3 text-sm leading-relaxed text-mist-200/80">
-            Bridgely is responsible for Bridge-managed jobs within stated terms. Direct contacts are
+            Webypixels is responsible for Bridge-managed jobs within stated terms. Direct contacts are
             outside our responsibility for damage, quality, or payment disputes.
           </p>
         </div>

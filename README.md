@@ -1,9 +1,9 @@
-# Bridgely
+# Webypixels
 
 Local service **bridge** marketplace: customers browse services and prices, then choose:
 
-- **Bridge** — Bridgely assigns a provider, charges a platform fee, and stands behind the job within stated terms
-- **Direct** — customer contacts the provider themselves; Bridgely is **not** liable for damage, quality, or payment disputes
+- **Bridge** — Webypixels assigns a provider, charges a platform fee, and stands behind the job within stated terms
+- **Direct** — customer contacts the provider themselves; Webypixels is **not** liable for damage, quality, or payment disputes
 
 ## Monorepo
 
@@ -28,9 +28,9 @@ Open [http://localhost:3000](http://localhost:3000)
 
 | Role | Email | Password |
 |------|-------|----------|
-| Customer | `customer@bridgely.app` | `demo1234` |
-| Provider | `provider@bridgely.app` | `demo1234` |
-| Admin | `admin@bridgely.app` | `demo1234` |
+| Customer | `customer@webypixels.app` | `demo1234` |
+| Provider | `provider@webypixels.app` | `demo1234` |
+| Admin | `admin@webypixels.app` | `demo1234` |
 
 ## Quick start — Mobile
 
@@ -56,7 +56,7 @@ Android emulator uses `10.0.2.2:3000` by default. iOS simulator uses `localhost:
 2. Direct contact details are revealed only after Direct acknowledgment
 3. Bridge jobs are assignable/trackable by admin + provider
 4. Disputes are only available on completed Bridge jobs
-5. Bridge fee defaults to **12%** (`BRIDGE_FEE_PERCENT` in `@bridgely/shared`)
+5. Bridge fee defaults to **12%** (`BRIDGE_FEE_PERCENT` in `@webypixels/shared`)
 
 ## Scripts
 

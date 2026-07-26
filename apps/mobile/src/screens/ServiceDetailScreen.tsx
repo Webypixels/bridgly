@@ -8,8 +8,9 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { DEFAULT_CITY, DIRECT_PRICE_LABEL } from "@webypixels/shared";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { api, formatMoney, priceLabel } from "../api";
+import { api, bridgeTotalCents, formatMoney } from "../api";
 import { colors } from "../theme";
 import type { RootStackParamList } from "../navigation";
 
@@ -20,6 +21,7 @@ type ServiceDetail = {
   title: string;
   description: string;
   priceCents: number;
+  bridgeTotalCents?: number;
   priceUnit: string;
   category: { name: string };
   provider: {
@@ -37,7 +39,7 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
   const [service, setService] = useState<ServiceDetail | null>(null);
   const [path, setPath] = useState<"BRIDGE" | "DIRECT">("BRIDGE");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Austin");
+  const [city, setCity] = useState(DEFAULT_CITY);
   const [notes, setNotes] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -114,8 +116,7 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
     );
   }
 
-  const fee = Math.round((service.priceCents * 12) / 100);
-  const bridgeTotal = service.priceCents + fee;
+  const bridgeTotal = service.bridgeTotalCents ?? bridgeTotalCents(service.priceCents);
 
   if (contact) {
     return (
@@ -123,7 +124,7 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
         <Text style={styles.kicker}>Direct contact</Text>
         <Text style={styles.title}>You can reach them now</Text>
         <Text style={styles.body}>
-          Bridgely is not responsible for damage, quality, payment, or disputes on Direct jobs.
+          Webypixels is not responsible for damage, quality, payment, or disputes on Direct jobs.
         </Text>
         <View style={styles.panel}>
           <Text style={styles.panelLine}>Name: {contact.name}</Text>
@@ -177,7 +178,7 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
             Direct
           </Text>
           <Text style={[styles.pathSub, path === "DIRECT" && styles.pathSubActive]}>
-            {priceLabel(service.priceCents, service.priceUnit)}
+            {DIRECT_PRICE_LABEL}
           </Text>
         </Pressable>
       </View>
@@ -188,8 +189,8 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
         </Text>
         <Text style={styles.noticeBody}>
           {path === "BRIDGE"
-            ? "We assign a provider, take payment through Bridgely, and stand behind Bridge jobs within our terms."
-            : "You contact the provider yourself. Bridgely is not liable for damage, quality, delays, or payment disputes."}
+            ? "We assign a provider, take payment through Webypixels, and stand behind Bridge jobs within our terms."
+            : "You contact the provider yourself. Webypixels is not liable for damage, quality, delays, or payment disputes."}
         </Text>
       </View>
 
@@ -209,7 +210,7 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
         <View style={[styles.checkbox, accepted && styles.checkboxOn]} />
         <Text style={styles.checkText}>
           I accept the {path === "BRIDGE" ? "Bridge" : "Direct"} terms
-          {path === "DIRECT" ? " and Bridgely non-liability" : ""}.
+          {path === "DIRECT" ? " and Webypixels non-liability" : ""}.
         </Text>
       </Pressable>
 

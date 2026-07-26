@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { api, priceLabel } from "../api";
+import { api, bridgeTotalCents, formatMoney } from "../api";
 import { useAuth } from "../auth";
 import { colors } from "../theme";
 import type { RootStackParamList } from "../navigation";
@@ -20,6 +20,7 @@ type Service = {
   title: string;
   description: string;
   priceCents: number;
+  bridgeTotalCents?: number;
   priceUnit: string;
   category: { name: string };
   provider: {
@@ -59,7 +60,7 @@ export function HomeScreen() {
     <View style={styles.wrap}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.brand}>Bridgely</Text>
+          <Text style={styles.brand}>Webypixels</Text>
           <Text style={styles.hello}>Hi {user?.name?.split(" ")[0]}</Text>
         </View>
         <View style={styles.headerActions}>
@@ -72,7 +73,7 @@ export function HomeScreen() {
         </View>
       </View>
 
-      <Text style={styles.lead}>Browse prices, then choose Bridge or Direct.</Text>
+      <Text style={styles.lead}>Browse prices in Swat, then choose Bridge or Direct.</Text>
 
       {loading && services.length === 0 ? (
         <ActivityIndicator color={colors.ink} style={{ marginTop: 40 }} />
@@ -99,7 +100,9 @@ export function HomeScreen() {
                   {item.provider.user.name} · {item.provider.city} · ★{" "}
                   {item.provider.ratingAvg.toFixed(1)}
                 </Text>
-                <Text style={styles.price}>{priceLabel(item.priceCents, item.priceUnit)}</Text>
+                <Text style={styles.price}>
+                  {formatMoney(item.bridgeTotalCents ?? bridgeTotalCents(item.priceCents))}
+                </Text>
               </View>
             </Pressable>
           )}

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Bridgely",
-    "slug": "bridgely",
+    "name": "Webypixels",
+    "slug": "webypixels",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.bridgely.mobile"
+      "bundleIdentifier": "app.webypixels.mobile"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,7 +21,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "app.bridgely.mobile"
+      "package": "app.webypixels.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"

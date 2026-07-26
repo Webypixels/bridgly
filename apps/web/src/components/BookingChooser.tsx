@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DEFAULT_CITY, DIRECT_PRICE_LABEL } from "@webypixels/shared";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -14,7 +15,6 @@ type LiabilityBlock = {
 type Props = {
   serviceId: string;
   serviceTitle: string;
-  listedPriceLabel: string;
   bridgeTotalLabel: string;
   isLoggedIn: boolean;
   isCustomer: boolean;
@@ -25,7 +25,6 @@ type Props = {
 export function BookingChooser({
   serviceId,
   serviceTitle,
-  listedPriceLabel,
   bridgeTotalLabel,
   isLoggedIn,
   isCustomer,
@@ -35,7 +34,7 @@ export function BookingChooser({
   const router = useRouter();
   const [path, setPath] = useState<"BRIDGE" | "DIRECT">("BRIDGE");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Austin");
+  const [city, setCity] = useState(DEFAULT_CITY);
   const [notes, setNotes] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -101,7 +100,7 @@ export function BookingChooser({
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-600">Direct contact</p>
         <h2 className="mt-2 font-display text-2xl text-ink-950">You can reach them now</h2>
         <p className="mt-3 text-sm text-ink-700/85">
-          Bridgely is not responsible for damage, quality, payment, or disputes on Direct jobs.
+          Webypixels is not responsible for damage, quality, payment, or disputes on Direct jobs.
         </p>
         <div className="mt-6 space-y-2 border border-ink-900/10 bg-mist-50 p-4 text-sm">
           <p>
@@ -161,7 +160,7 @@ export function BookingChooser({
         >
           <span className="block font-semibold">Contact directly</span>
           <span className={`mt-1 block text-xs ${path === "DIRECT" ? "text-mist-200" : "text-ink-600"}`}>
-            {listedPriceLabel} estimate
+            {DIRECT_PRICE_LABEL}
           </span>
         </button>
       </div>
@@ -212,7 +211,7 @@ export function BookingChooser({
         />
         <span>
           I understand and accept the {path === "BRIDGE" ? "Bridge" : "Direct"} terms above
-          {path === "DIRECT" ? ", including that Bridgely is not liable for Direct jobs" : ""}.
+          {path === "DIRECT" ? ", including that Webypixels is not liable for Direct jobs" : ""}.
         </span>
       </label>
 

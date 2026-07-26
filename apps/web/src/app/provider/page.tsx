@@ -1,28 +1,31 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatPrice, priceLabel } from "@/lib/pricing";
-import { BookingActions } from "@/components/BookingActions";
+import { ProviderDashboard } from "@/components/dashboard/ProviderDashboard";
 
 export default async function ProviderDashboardPage() {
   const session = await getSession();
   if (!session) redirect("/login?next=/provider");
   if (session.role !== "PROVIDER") redirect("/dashboard");
 
-  const profile = await prisma.providerProfile.findUnique({
-    where: { userId: session.id },
-    include: {
-      services: { include: { category: true }, orderBy: { title: "asc" } },
-      bookings: {
-        where: { path: "BRIDGE" },
-        include: {
-          service: true,
-          customer: { select: { name: true, phone: true, email: true } },
+  const [profile, categories] = await Promise.all([
+    prisma.providerProfile.findUnique({
+      where: { userId: session.id },
+      include: {
+        user: { select: { phone: true } },
+        services: { include: { category: true }, orderBy: { updatedAt: "desc" } },
+        bookings: {
+          where: { path: "BRIDGE" },
+          include: {
+            service: true,
+            customer: { select: { name: true, phone: true, email: true } },
+          },
+          orderBy: { createdAt: "desc" },
         },
-        orderBy: { createdAt: "desc" },
       },
-    },
-  });
+    }),
+    prisma.category.findMany({ orderBy: { name: "asc" } }),
+  ]);
 
   if (!profile) {
     return (
@@ -32,56 +35,64 @@ export default async function ProviderDashboardPage() {
     );
   }
 
+  const activeJobs = profile.bookings.filter((b) =>
+    ["ASSIGNED", "ACCEPTED", "IN_PROGRESS", "DISPUTED"].includes(b.status)
+  ).length;
+
+  const completedJobs = profile.bookings.filter((b) => b.status === "COMPLETED").length;
+
+  const totalEarnings = profile.bookings
+    .filter((b) => b.status === "COMPLETED")
+    .reduce((sum, b) => sum + b.subtotalCents, 0);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-4xl text-ink-950">Provider desk</h1>
-      <p className="mt-2 text-ink-700/85">
-        {profile.city} · ★ {profile.ratingAvg.toFixed(1)} · Bridge jobs only are managed here.
-      </p>
-
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold text-ink-950">Your services</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {profile.services.map((service) => (
-            <div key={service.id} className="border border-ink-900/10 bg-white/65 p-4">
-              <p className="text-xs uppercase tracking-[0.14em] text-ink-600">
-                {service.category.name}
-              </p>
-              <p className="mt-1 font-semibold text-ink-950">{service.title}</p>
-              <p className="mt-2 text-sm text-ink-700">
-                {priceLabel(service.priceCents, service.priceUnit)}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold text-ink-950">Bridge assignments</h2>
-        <div className="mt-4 space-y-4">
-          {profile.bookings.map((booking) => (
-            <article key={booking.id} className="border border-ink-900/10 bg-white/70 p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-600">
-                {booking.status}
-              </p>
-              <h3 className="mt-1 text-xl font-semibold">{booking.service.title}</h3>
-              <p className="mt-1 text-sm text-ink-700">
-                {booking.customer.name} · {booking.address}, {booking.city}
-              </p>
-              <p className="mt-2 text-sm">Payout basis: {formatPrice(booking.subtotalCents)}</p>
-              <BookingActions
-                bookingId={booking.id}
-                path="BRIDGE"
-                status={booking.status}
-                role="PROVIDER"
-              />
-            </article>
-          ))}
-          {profile.bookings.length === 0 && (
-            <p className="text-ink-700">No Bridge jobs assigned yet.</p>
-          )}
-        </div>
-      </section>
-    </div>
+    <ProviderDashboard
+      userName={session.name}
+      account={{
+        name: session.name,
+        email: session.email,
+        phone: profile.user.phone ?? null,
+        role: session.role,
+      }}
+      profile={{
+        bio: profile.bio,
+        city: profile.city,
+        areas: profile.areas,
+        phone: profile.user.phone ?? "",
+        ratingAvg: profile.ratingAvg,
+        ratingCount: profile.ratingCount,
+        verified: profile.verified,
+      }}
+      stats={{
+        liveServices: profile.services.filter((s) => s.active).length,
+        activeJobs,
+        completedJobs,
+        reviews: profile.ratingCount,
+        totalEarningsCents: totalEarnings,
+      }}
+      categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+      services={profile.services.map((s) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        priceCents: s.priceCents,
+        priceUnit: s.priceUnit,
+        active: s.active,
+        category: { id: s.category.id, name: s.category.name },
+      }))}
+      bookings={profile.bookings.map((b) => ({
+        id: b.id,
+        status: b.status,
+        serviceTitle: b.service.title,
+        customerName: b.customer.name,
+        customerPhone: b.customer.phone,
+        customerEmail: b.customer.email,
+        address: b.address,
+        city: b.city,
+        notes: b.notes,
+        subtotalCents: b.subtotalCents,
+        createdAt: b.createdAt.toISOString(),
+      }))}
+    />
   );
 }

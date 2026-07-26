@@ -14,7 +14,7 @@ type Props = {
 export function BookingActions({ bookingId, path, status, role, providers = [] }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [providerId, setProviderId] = useState(providers[0]?.id ?? "");
+  const [providerId, setProviderId] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   async function update(body: Record<string, string>) {
@@ -71,6 +71,7 @@ export function BookingActions({ bookingId, path, status, role, providers = [] }
               onChange={(e) => setProviderId(e.target.value)}
               className="border border-ink-900/15 bg-white px-2 py-1.5 text-sm"
             >
+              <option value="">Select provider…</option>
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

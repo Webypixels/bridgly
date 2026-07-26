@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { DEFAULT_AREAS, DEFAULT_CITY } from "@webypixels/shared";
 import {
   createSessionToken,
   hashPassword,
@@ -37,9 +38,9 @@ export async function POST(req: NextRequest) {
           ? {
               providerProfile: {
                 create: {
-                  bio: "New Bridgely provider — complete your profile after login.",
-                  city: "Austin",
-                  areas: "Metro area",
+                  bio: "New Webypixels provider in Swat — complete your profile after login.",
+                  city: DEFAULT_CITY,
+                  areas: DEFAULT_AREAS,
                   verified: false,
                 },
               },

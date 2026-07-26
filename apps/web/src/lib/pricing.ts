@@ -1,18 +1,32 @@
-import { bridgeFeeCents, bridgeTotalCents } from "@bridgely/shared";
+import {
+  bridgeFeeCents,
+  bridgeTotalCents,
+  formatMoney,
+  priceLabel,
+} from "@webypixels/shared";
 
-export { bridgeFeeCents, bridgeTotalCents };
+export { bridgeFeeCents, bridgeTotalCents, priceLabel };
 
 export function formatPrice(cents: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
+  return formatMoney(cents);
 }
 
-export function priceLabel(cents: number, unit: "FIXED" | "HOURLY" | "VISIT") {
-  const base = formatPrice(cents);
-  if (unit === "HOURLY") return `${base}/hr`;
-  if (unit === "VISIT") return `from ${base}`;
-  return base;
+/** Service override, else platform default from admin settings. */
+export function resolveBridgeFeePercent(
+  serviceFeePercent: number | null | undefined,
+  platformDefault: number
+): number {
+  return serviceFeePercent ?? platformDefault;
+}
+
+export function bridgePriceForService(
+  priceCents: number,
+  serviceFeePercent: number | null | undefined,
+  platformDefault: number
+) {
+  const feePercent = resolveBridgeFeePercent(serviceFeePercent, platformDefault);
+  return {
+    feePercent,
+    totalCents: bridgeTotalCents(priceCents, feePercent),
+  };
 }

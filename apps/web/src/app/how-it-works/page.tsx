@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { LIABILITY_COPY, BRIDGE_FEE_PERCENT } from "@bridgely/shared";
+import { APP_REGION, DEFAULT_CITY, LIABILITY_COPY } from "@webypixels/shared";
 
 export default function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-600">How Bridgely works</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-600">How Webypixels works</p>
       <h1 className="mt-3 font-display text-4xl text-ink-950 sm:text-5xl">One marketplace. Two commitments.</h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-700/85">
-        We list local services and prices. You choose whether Bridgely runs the job as a bridge —
-        or you handle it yourself with the provider.
+        We list services across {DEFAULT_CITY} and {APP_REGION}. Bridge bookings show a fixed price
+        through Webypixels. Direct contact means the provider sets the rate.
       </p>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-2">
@@ -25,7 +25,7 @@ export default function HowItWorksPage() {
             ))}
           </ul>
           <p className="mt-6 text-sm text-mist-200/70">
-            Platform fee: {BRIDGE_FEE_PERCENT}% on Bridge bookings.
+            One fixed Bridge price — book and pay through Webypixels.
           </p>
         </article>
 
@@ -52,12 +52,12 @@ export default function HowItWorksPage() {
           {
             step: "01",
             title: "Pick a service",
-            body: "Browse categories and compare listed prices from verified local providers.",
+            body: "Browse categories and compare Bridge prices in PKR from verified providers in Swat.",
           },
           {
             step: "02",
             title: "Choose Bridge or Direct",
-            body: "Bridge: we assign and charge. Direct: you contact them and arrange everything yourself.",
+            body: "Bridge: fixed price through Webypixels. Direct: contact the provider and agree their rate yourself.",
           },
           {
             step: "03",

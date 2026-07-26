@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@bridgely/shared"],
+  transpilePackages: ["@webypixels/shared"],
 };
 
 export default nextConfig;

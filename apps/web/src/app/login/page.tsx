@@ -8,7 +8,7 @@ function LoginForm() {
   const router = useRouter();
   const search = useSearchParams();
   const next = search.get("next") || "/dashboard";
-  const [email, setEmail] = useState("customer@bridgely.app");
+  const [email, setEmail] = useState("customer@webypixels.app");
   const [password, setPassword] = useState("demo1234");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -78,9 +78,9 @@ function LoginForm() {
       </button>
 
       <div className="mt-6 space-y-1 text-xs text-ink-600">
-        <p>customer@bridgely.app</p>
-        <p>provider@bridgely.app</p>
-        <p>admin@bridgely.app</p>
+        <p>customer@webypixels.app</p>
+        <p>provider@webypixels.app</p>
+        <p>admin@webypixels.app</p>
       </div>
 
       <p className="mt-6 text-sm text-ink-700">

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { DEFAULT_CITY } from "@webypixels/shared";
 import { prisma } from "@/lib/prisma";
-import { priceLabel } from "@/lib/pricing";
+import { bridgePriceForService, formatPrice } from "@/lib/pricing";
+import { getPlatformSettings } from "@/lib/platform";
 
 type Props = {
   searchParams: Promise<{ category?: string; q?: string; city?: string }>;
@@ -8,6 +10,7 @@ type Props = {
 
 export default async function ServicesPage({ searchParams }: Props) {
   const params = await searchParams;
+  const settings = await getPlatformSettings();
   const categories = await prisma.category.findMany({ orderBy: { name: "asc" } });
 
   const services = await prisma.service.findMany({
@@ -37,8 +40,8 @@ export default async function ServicesPage({ searchParams }: Props) {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-4xl text-ink-950">Services & prices</h1>
       <p className="mt-2 max-w-2xl text-ink-700/85">
-        Every listing shows an estimate. Choose Bridge for assignment and coverage, or Direct to
-        contact the provider yourself.
+        Bridge prices are fixed through Webypixels. Direct contact means the provider sets whatever
+        they charge — you agree with them.
       </p>
 
       <form className="mt-8 flex flex-col gap-3 sm:flex-row" action="/services" method="get">
@@ -51,7 +54,7 @@ export default async function ServicesPage({ searchParams }: Props) {
         <input
           name="city"
           defaultValue={params.city ?? ""}
-          placeholder="City"
+          placeholder={DEFAULT_CITY}
           className="w-full border border-ink-900/15 bg-white/70 px-3 py-2.5 text-sm outline-none ring-brass-400 focus:ring-2 sm:w-40"
         />
         <button
@@ -105,9 +108,18 @@ export default async function ServicesPage({ searchParams }: Props) {
                   {service.provider.ratingAvg.toFixed(1)}
                 </p>
               </div>
-              <p className="shrink-0 font-display text-2xl text-ink-900">
-                {priceLabel(service.priceCents, service.priceUnit)}
-              </p>
+              <div className="shrink-0 text-right">
+                <p className="font-display text-2xl text-ink-900">
+                  {formatPrice(
+                    bridgePriceForService(
+                      service.priceCents,
+                      service.bridgeFeePercent,
+                      settings.bridgeFeePercent
+                    ).totalCents
+                  )}
+                </p>
+                <p className="text-xs text-ink-600">Bridge price</p>
+              </div>
             </div>
           </Link>
         ))}

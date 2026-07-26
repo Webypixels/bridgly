@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession, unauthorized } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { bridgeFeeCents, bridgeTotalCents } from "@/lib/pricing";
+import { getPlatformSettings, pricingForBridge } from "@/lib/platform";
 
 const createSchema = z.object({
   serviceId: z.string().min(1),
@@ -71,22 +71,27 @@ export async function POST(req: NextRequest) {
     }
 
     const subtotalCents = service.priceCents;
-    const feeCents = body.path === "BRIDGE" ? bridgeFeeCents(subtotalCents) : 0;
-    const totalCents = body.path === "BRIDGE" ? bridgeTotalCents(subtotalCents) : subtotalCents;
+    const settings = await getPlatformSettings();
+    const feePercent = service.bridgeFeePercent ?? settings.bridgeFeePercent;
+    const pricing =
+      body.path === "BRIDGE"
+        ? pricingForBridge(subtotalCents, feePercent)
+        : { subtotalCents, feePercent: 0, feeCents: 0, totalCents: subtotalCents };
 
     const booking = await prisma.booking.create({
       data: {
         customerId: session.id,
-        providerId: service.providerId,
+        providerId: body.path === "DIRECT" ? service.providerId : null,
         serviceId: service.id,
         path: body.path,
-        status: body.path === "DIRECT" ? "COMPLETED" : "ASSIGNED",
+        status: body.path === "DIRECT" ? "COMPLETED" : "PENDING",
         address: body.address,
         city: body.city,
         notes: body.notes,
-        subtotalCents,
-        feeCents,
-        totalCents,
+        subtotalCents: pricing.subtotalCents,
+        feePercent: body.path === "BRIDGE" ? pricing.feePercent : null,
+        feeCents: pricing.feeCents,
+        totalCents: pricing.totalCents,
         liabilityAccepted: true,
         contactRevealed: body.path === "DIRECT",
         scheduledFor: body.scheduledFor ? new Date(body.scheduledFor) : null,

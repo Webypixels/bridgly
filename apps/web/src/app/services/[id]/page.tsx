@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LIABILITY_COPY, BRIDGE_FEE_PERCENT } from "@bridgely/shared";
+import {
+  BRIDGE_PRICE_HINT,
+  DIRECT_PRICE_HINT,
+  DIRECT_PRICE_LABEL,
+  LIABILITY_COPY,
+} from "@webypixels/shared";
 import { prisma } from "@/lib/prisma";
-import { bridgeFeeCents, bridgeTotalCents, priceLabel, formatPrice } from "@/lib/pricing";
+import { bridgePriceForService, formatPrice } from "@/lib/pricing";
+import { getPlatformSettings } from "@/lib/platform";
 import { getSession } from "@/lib/auth";
 import { BookingChooser } from "@/components/BookingChooser";
+import { ProviderReviews } from "@/components/reviews/ProviderReviews";
+import { StarRating } from "@/components/reviews/StarRating";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -30,8 +38,24 @@ export default async function ServiceDetailPage({ params }: Props) {
 
   if (!service) notFound();
 
-  const fee = bridgeFeeCents(service.priceCents);
-  const total = bridgeTotalCents(service.priceCents);
+  const [settings, providerReviews] = await Promise.all([
+    getPlatformSettings(),
+    prisma.review.findMany({
+      where: { booking: { providerId: service.providerId, path: "BRIDGE" } },
+      include: {
+        author: { select: { name: true } },
+        booking: { select: { service: { select: { title: true } } } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
+  ]);
+
+  const { totalCents: total } = bridgePriceForService(
+    service.priceCents,
+    service.bridgeFeePercent,
+    settings.bridgeFeePercent
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -54,26 +78,27 @@ export default async function ServiceDetailPage({ params }: Props) {
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink-700/85">{service.provider.bio}</p>
             <p className="mt-3 text-sm text-ink-700">
-              ★ {service.provider.ratingAvg.toFixed(1)} · {service.provider.ratingCount} reviews
+              <StarRating
+                value={Math.round(service.provider.ratingAvg)}
+                readOnly
+                size="sm"
+              />{" "}
+              <span className="ml-1 font-semibold">{service.provider.ratingAvg.toFixed(1)}</span> ·{" "}
+              {service.provider.ratingCount} reviews
               {service.provider.verified ? " · Verified" : ""}
             </p>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="border border-ink-900/10 bg-ink-900 p-5 text-mist-50">
-              <p className="text-xs uppercase tracking-[0.16em] text-brass-300">Bridge total</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-brass-300">Bridge price</p>
               <p className="mt-2 font-display text-3xl">{formatPrice(total)}</p>
-              <p className="mt-2 text-sm text-mist-200/80">
-                Service {formatPrice(service.priceCents)} + {BRIDGE_FEE_PERCENT}% fee (
-                {formatPrice(fee)})
-              </p>
+              <p className="mt-2 text-sm text-mist-200/80">{BRIDGE_PRICE_HINT}</p>
             </div>
             <div className="border border-ink-900/10 bg-white/70 p-5">
-              <p className="text-xs uppercase tracking-[0.16em] text-ink-600">Listed price</p>
-              <p className="mt-2 font-display text-3xl text-ink-950">
-                {priceLabel(service.priceCents, service.priceUnit)}
-              </p>
-              <p className="mt-2 text-sm text-ink-700/80">Direct path uses this estimate — no Bridgely fee.</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-ink-600">Direct contact</p>
+              <p className="mt-2 font-display text-3xl text-ink-950">{DIRECT_PRICE_LABEL}</p>
+              <p className="mt-2 text-sm text-ink-700/80">{DIRECT_PRICE_HINT}</p>
             </div>
           </div>
         </div>
@@ -82,7 +107,6 @@ export default async function ServiceDetailPage({ params }: Props) {
           <BookingChooser
             serviceId={service.id}
             serviceTitle={service.title}
-            listedPriceLabel={priceLabel(service.priceCents, service.priceUnit)}
             bridgeTotalLabel={formatPrice(total)}
             isLoggedIn={Boolean(session)}
             isCustomer={session?.role === "CUSTOMER"}
@@ -91,6 +115,19 @@ export default async function ServiceDetailPage({ params }: Props) {
           />
         </div>
       </div>
+
+      <ProviderReviews
+        ratingAvg={service.provider.ratingAvg}
+        ratingCount={service.provider.ratingCount}
+        reviews={providerReviews.map((r) => ({
+          id: r.id,
+          rating: r.rating,
+          comment: r.comment,
+          authorName: r.author.name,
+          serviceTitle: r.booking.service.title,
+          createdAt: r.createdAt.toISOString(),
+        }))}
+      />
     </div>
   );
 }

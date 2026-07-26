@@ -8,11 +8,12 @@ import {
   View,
 } from "react-native";
 import { useAuth } from "../auth";
+import { APP_REGION } from "@webypixels/shared";
 import { colors } from "../theme";
 
 export function LoginScreen() {
   const { login } = useAuth();
-  const [email, setEmail] = useState("customer@bridgely.app");
+  const [email, setEmail] = useState("customer@webypixels.app");
   const [password, setPassword] = useState("demo1234");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -31,8 +32,8 @@ export function LoginScreen() {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.brand}>Bridgely</Text>
-      <Text style={styles.sub}>Local services — Bridge or Direct</Text>
+      <Text style={styles.brand}>Webypixels</Text>
+      <Text style={styles.sub}>{APP_REGION} — Bridge or Direct</Text>
 
       <Text style={styles.label}>Email</Text>
       <TextInput
@@ -62,7 +63,7 @@ export function LoginScreen() {
       </Pressable>
 
       <Text style={styles.hint}>
-        Demo: customer@ / provider@ / admin@bridgely.app · demo1234
+        Demo: customer@ / provider@ / admin@webypixels.app · demo1234
       </Text>
     </View>
   );

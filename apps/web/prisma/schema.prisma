@@ -76,19 +76,22 @@ model Category {
 }
 
 model Service {
-  id          String            @id @default(cuid())
-  providerId  String
-  provider    ProviderProfile   @relation(fields: [providerId], references: [id], onDelete: Cascade)
-  categoryId  String
-  category    Category          @relation(fields: [categoryId], references: [id])
-  title       String
-  description String
-  priceCents  Int
-  priceUnit   PriceUnit         @default(VISIT)
-  active      Boolean           @default(true)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  bookings    Booking[]
+  id            String            @id @default(cuid())
+  providerId    String
+  provider      ProviderProfile   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category          @relation(fields: [categoryId], references: [id])
+  title         String
+  description   String
+  priceCents    Int
+  priceUnit     PriceUnit         @default(VISIT)
+  bridgeFeePercent Int?
+  active        Boolean           @default(true)
+  featured      Boolean           @default(false)
+  featuredOrder Int               @default(0)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  bookings      Booking[]
 }
 
 model Booking {
@@ -106,6 +109,7 @@ model Booking {
   notes              String?
   subtotalCents      Int
   feeCents           Int            @default(0)
+  feePercent         Int?
   totalCents         Int
   liabilityAccepted  Boolean        @default(false)
   contactRevealed    Boolean        @default(false)
@@ -115,9 +119,18 @@ model Booking {
   reviews            Review[]
 }
 
+model PlatformSettings {
+  id               String   @id @default("default")
+  bridgeFeePercent Int      @default(12)
+  heroEyebrow      String   @default("Swat Valley · Local services")
+  heroTitle        String   @default("Book trusted pros in Swat")
+  heroSubtitle     String   @default("See services and prices in PKR across Swat, then choose Bridge protection or contact the provider directly.")
+  updatedAt        DateTime @updatedAt
+}
+
 model Review {
   id         String   @id @default(cuid())
-  bookingId  String
+  bookingId  String   @unique
   booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   authorId   String
   author     User     @relation(fields: [authorId], references: [id])

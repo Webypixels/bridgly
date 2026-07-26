@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { api, formatMoney } from "../api";
+import { DIRECT_PRICE_LABEL } from "@webypixels/shared";
 import { colors } from "../theme";
 
 type Booking = {
@@ -90,10 +91,17 @@ export function JobsScreen() {
             {item.provider ? (
               <Text style={styles.line}>Provider: {item.provider.user.name}</Text>
             ) : null}
-            <Text style={styles.price}>{formatMoney(item.totalCents)}</Text>
+            {item.path === "BRIDGE" ? (
+              <Text style={styles.price}>{formatMoney(item.totalCents)}</Text>
+            ) : (
+              <>
+                <Text style={styles.price}>{DIRECT_PRICE_LABEL}</Text>
+                <Text style={styles.directNote}>Agreed with provider</Text>
+              </>
+            )}
             {item.path === "DIRECT" ? (
               <Text style={styles.directNote}>
-                Direct path — Bridgely is not liable for damage or disputes.
+                Direct path — Webypixels is not liable for damage or disputes.
               </Text>
             ) : null}
             {item.path === "BRIDGE" && ["PENDING", "ASSIGNED"].includes(item.status) ? (

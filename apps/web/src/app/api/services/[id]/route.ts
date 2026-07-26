@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getPlatformSettings } from "@/lib/platform";
+import { bridgePriceForService } from "@/lib/pricing";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -25,9 +27,18 @@ export async function GET(_req: Request, { params }: Params) {
     return NextResponse.json({ error: "Service not found" }, { status: 404 });
   }
 
+  const settings = await getPlatformSettings();
+  const pricing = bridgePriceForService(
+    service.priceCents,
+    service.bridgeFeePercent,
+    settings.bridgeFeePercent
+  );
+
   return NextResponse.json({
     service: {
       ...service,
+      bridgeFeePercent: pricing.feePercent,
+      bridgeTotalCents: pricing.totalCents,
       provider: {
         ...service.provider,
         // Hide direct contact until Direct path acknowledgment

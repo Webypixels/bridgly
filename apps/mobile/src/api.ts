@@ -1,12 +1,18 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
+import {
+  bridgeFeeCents,
+  bridgeTotalCents,
+  formatMoney,
+  priceLabel,
+} from "@webypixels/shared";
 
 const LOCAL_HOST = Platform.OS === "android" ? "10.0.2.2" : "localhost";
 
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "") || `http://${LOCAL_HOST}:3000`;
 
-const TOKEN_KEY = "bridgely_token";
+const TOKEN_KEY = "webypixels_token";
 
 export type SessionUser = {
   id: string;
@@ -53,13 +59,4 @@ export async function api<T>(
   return data as T;
 }
 
-export function formatMoney(cents: number) {
-  return `$${Math.round(cents / 100)}`;
-}
-
-export function priceLabel(cents: number, unit: string) {
-  const base = formatMoney(cents);
-  if (unit === "HOURLY") return `${base}/hr`;
-  if (unit === "VISIT") return `from ${base}`;
-  return base;
-}
+export { bridgeFeeCents, bridgeTotalCents, formatMoney, priceLabel };

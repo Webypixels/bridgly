@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import type { Role } from "@prisma/client";
 
-const COOKIE = "bridgely_session";
+const COOKIE = "webypixels_session";
 
 export type SessionUser = {
   id: string;

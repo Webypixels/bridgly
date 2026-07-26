@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { APP_REGION } from "@webypixels/shared";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -18,9 +19,9 @@ const sans = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Bridgely — Local services, your way",
+  title: "Webypixels — Local services in Swat",
   description:
-    "Book local pros through Bridgely for protected jobs, or contact them directly. You choose the bridge.",
+    `Book trusted pros in ${APP_REGION} through Webypixels for protected jobs, or contact them directly. You choose the bridge.`,
 };
 
 export default async function RootLayout({
@@ -31,7 +32,7 @@ export default async function RootLayout({
   const session = await getSession();
 
   return (
-    <html lang="en">
+    <html lang="en-PK">
       <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>
         <div className="relative min-h-screen overflow-x-hidden bg-mist-fade">
           <div

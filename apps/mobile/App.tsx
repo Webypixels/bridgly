@@ -59,7 +59,7 @@ function RootNavigator() {
 
 export default function App() {
   // Helps debugging API reachability in Expo logs
-  console.log(`[Bridgely] API_URL=${API_URL}`);
+  console.log(`[Webypixels] API_URL=${API_URL}`);
   return (
     <AuthProvider>
       <RootNavigator />

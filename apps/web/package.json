@@ -1,5 +1,5 @@
 {
-  "name": "@bridgely/web",
+  "name": "@webypixels/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@bridgely/shared": "*",
+    "@webypixels/shared": "*",
     "@prisma/client": "^6.9.0",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.11",
