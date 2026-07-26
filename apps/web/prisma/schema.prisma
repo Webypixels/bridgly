@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum BookingPath {
+  BRIDGE
+  DIRECT
+}
+
+enum BookingStatus {
+  PENDING
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PriceUnit {
+  FIXED
+  HOURLY
+  VISIT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  providerProfile ProviderProfile?
+  bookings        Booking[]        @relation("CustomerBookings")
+  reviews         Review[]
+}
+
+model ProviderProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio         String
+  city        String
+  areas       String
+  verified    Boolean  @default(false)
+  ratingAvg   Float    @default(0)
+  ratingCount Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  services Service[]
+  bookings Booking[] @relation("ProviderBookings")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String
+  icon        String
+  services    Service[]
+}
+
+model Service {
+  id          String            @id @default(cuid())
+  providerId  String
+  provider    ProviderProfile   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category          @relation(fields: [categoryId], references: [id])
+  title       String
+  description String
+  priceCents  Int
+  priceUnit   PriceUnit         @default(VISIT)
+  active      Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  bookings    Booking[]
+}
+
+model Booking {
+  id                 String         @id @default(cuid())
+  customerId         String
+  customer           User           @relation("CustomerBookings", fields: [customerId], references: [id])
+  providerId         String?
+  provider           ProviderProfile? @relation("ProviderBookings", fields: [providerId], references: [id])
+  serviceId          String
+  service            Service        @relation(fields: [serviceId], references: [id])
+  path               BookingPath
+  status             BookingStatus  @default(PENDING)
+  address            String
+  city               String
+  notes              String?
+  subtotalCents      Int
+  feeCents           Int            @default(0)
+  totalCents         Int
+  liabilityAccepted  Boolean        @default(false)
+  contactRevealed    Boolean        @default(false)
+  scheduledFor       DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  reviews            Review[]
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+}

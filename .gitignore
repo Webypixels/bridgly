@@ -1,0 +1,14 @@
+node_modules
+.next
+.expo
+dist
+build
+*.db
+*.db-journal
+.env
+.env.local
+.DS_Store
+coverage
+.turbo
+*.log
+apps/web/prisma/dev.db*
